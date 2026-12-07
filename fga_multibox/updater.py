@@ -52,13 +52,15 @@ def _get(url: str, timeout: float = 15) -> bytes:
 def parse_release(data: Dict[str, Any], local: str = __version__) -> Dict[str, Any]:
     """Transforma a resposta da API numa descrição simples (sem rede)."""
     tag = str(data.get("tag_name", ""))
-    info: Dict[str, Any] = {"available": False, "version": tag.lstrip("vV"), "notes": str(data.get("body") or "")[:1500],
+    info: Dict[str, Any] = {"available": False, "pending": False, "version": tag.lstrip("vV"),
+                            "notes": str(data.get("body") or "")[:1500],
                             "page": data.get("html_url") or RELEASES_PAGE, "url": None, "sha256": None}
     if not tag or not is_newer(tag, local) or data.get("draft") or data.get("prerelease"):
         return info
     assets = data.get("assets") or []
     exe = next((a for a in assets if str(a.get("name", "")).lower().endswith(".exe")), None)
     if exe is None:
+        info["pending"] = True  # a versão existe, mas o .exe ainda não foi anexado (o GitHub pode estar gerando)
         return info
     url = str(exe.get("browser_download_url", ""))
     if not url.startswith(DOWNLOAD_PREFIX):

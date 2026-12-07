@@ -98,3 +98,11 @@ def test_apply_installs_and_restarts(monkeypatch, tmp_path):
     info = {"version": "9", "url": P + "x", "sha256": hashlib.sha256(b"novo").hexdigest(), "page": ""}
     updater.download_and_apply(info, print, download=lambda u, d: d.write_bytes(b"novo"))
     assert exe.read_bytes() == b"novo" and (tmp_path / "FGA Multibox.exe.old").exists() and started
+
+
+def test_release_without_exe_is_pending_not_up_to_date():
+    r = release()
+    r["assets"] = []
+    info = parse_release(r, "1.3.0")
+    assert not info["available"] and info["pending"]
+    assert not parse_release(release("v1.3.0"), "1.3.0")["pending"]

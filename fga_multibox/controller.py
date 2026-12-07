@@ -555,7 +555,11 @@ class Controller:
                 info = self._update_check()
                 self.update.update(available=bool(info["available"]), version=info["version"], notes=info["notes"],
                                    page=info["page"], error="", _info=info)
-                if manual and not info["available"]:
+                if manual and info.get("pending"):
+                    self.toast("warn", f"A versão {info['version']} ainda não está pronta",
+                               "Ela foi publicada no GitHub, mas sem o arquivo do programa. Se o GitHub ainda está "
+                               "gerando, tente de novo em alguns minutos. Se não, confira a aba Actions do repositório.")
+                elif manual and not info["available"]:
                     self.toast("ok", "Tudo em dia", f"Você já está na versão mais nova ({__version__}).")
             except updater.UpdateError as exc:
                 self.update["error"] = str(exc) if manual else ""

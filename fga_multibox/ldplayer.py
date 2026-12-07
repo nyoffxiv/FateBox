@@ -39,8 +39,23 @@ def _console_exe(ld_dir: str) -> str:
     return ""
 
 
+def _drive_dirs() -> List[str]:
+    """As mesmas pastas comuns em todos os discos (C:, D:, E:...), pois muita gente instala fora do C:."""
+    if os.name != "nt":
+        return []
+    dirs: List[str] = []
+    for letter in "CDEFGHIJ":
+        root = f"{letter}:\\"
+        if not os.path.isdir(root):
+            continue
+        for rel in ("LDPlayer\\LDPlayer9", "LDPlayer\\LDPlayer4.0", "LDPlayer9", "Program Files\\LDPlayer\\LDPlayer9",
+                    "Program Files (x86)\\LDPlayer\\LDPlayer9", "Games\\LDPlayer\\LDPlayer9", "Jogos\\LDPlayer\\LDPlayer9"):
+            dirs.append(root + rel)
+    return dirs
+
+
 def find_ld_dir() -> str:
-    for d in COMMON_DIRS:
+    for d in [*COMMON_DIRS, *_drive_dirs()]:
         if _console_exe(d):
             return d
     return ""
