@@ -1,6 +1,7 @@
 # Segredos e dados locais (token do Telegram, webhook do Discord...). NUNCA subir.
 config.json
 *.log
+relatorios/
 browser-profile/
 
 # Gerados

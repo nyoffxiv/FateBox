@@ -23,6 +23,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
 
+from . import errorlog
+
 STATUS_LABELS = {
     "idle": "Parada",
     "waiting": "Aguardando",
@@ -177,6 +179,7 @@ class Watchdog:
                 self.tick()
             except Exception as exc:
                 self.log(f"Erro no vigia: {exc!r}")
+                errorlog.record("vigia", exc)
             if self._sleep(max(5, int(self.cfg.check_interval_s))):
                 break
         self.log("Vigia parado.")
@@ -190,6 +193,7 @@ class Watchdog:
                 self._check(st)
             except Exception as exc:
                 self.log(f"[{self._label(st)}] erro na checagem: {exc!r}")
+                errorlog.record(f"vigia/{self._label(st)}", exc)
 
     def _strike(self, st: InstanceState, attr: str, reason: str, level: int) -> None:
         """Conta uma falha seguida; só age quando atinge `confirm_checks`."""
@@ -312,6 +316,7 @@ class Watchdog:
         else:
             self._set(st, "problem", "a recuperação falhou")
             self.log(f"[{label}] a recuperação falhou")
+            errorlog.record("recuperação", message=f"{label}: a recuperação falhou")
             self._notify(f"❌ {label}: a recuperação falhou, vou tentar de novo na próxima checagem.")
 
     def _do_level1(self, st: InstanceState) -> bool:

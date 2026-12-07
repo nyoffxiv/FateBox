@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Tuple
 from urllib.parse import parse_qs, urlparse
 
+from . import errorlog
 from .controller import ActionError, Controller
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
@@ -52,6 +53,7 @@ ROUTES: Dict[str, Callable[[Controller, Dict[str, Any]], Dict[str, Any]]] = {
     "nav_test_point": lambda c, b: c.nav_test_point(b.get("index"), b.get("id")),
     "check_update": lambda c, b: c.check_update(True),
     "apply_update": lambda c, b: c.apply_update(),
+    "report": lambda c, b: c.make_report(),
     "settings": lambda c, b: c.save_settings(b.get("values") or {}),
     "theme": lambda c, b: c.set_theme(b.get("theme")),
     "demo_freeze": lambda c, b: c.demo_freeze(b.get("index")),
@@ -157,4 +159,5 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"ok": False, "error": str(exc)})
         except Exception as exc:  # erro de verdade: registra e avisa sem derrubar o programa
             controller.log(f"Erro inesperado em '{route[5:]}': {exc!r}")
+            errorlog.record(f"rota {route[5:]}", exc)
             self._json({"ok": False, "error": "Algo deu errado dentro do programa. Veja o registro."}, 500)

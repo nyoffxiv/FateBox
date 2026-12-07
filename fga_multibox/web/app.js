@@ -464,6 +464,11 @@
     if (!r.ok) toast("error", "Não deu certo", r.error); else toast("info", "Atualizando…", "Baixando a versão nova.");
   }));
 
+  $("btn-report").addEventListener("click", async (e) => {
+    const r = await act("report", {}, e.currentTarget);
+    if (r.ok) toast("ok", "Relatório gerado", r.revealed ? "A pasta abriu com o arquivo selecionado. Mande esse arquivo." : r.path);
+  });
+
   /* ---------- início ---------- */
   try { const p = sessionStorage.getItem("page"); if (p && document.getElementById("page-" + p)) showPage(p); } catch (e) {}
   loadCatalog();

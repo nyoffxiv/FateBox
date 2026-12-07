@@ -13,7 +13,7 @@ import urllib.request
 import webbrowser
 from typing import List, Optional
 
-from . import updater
+from . import errorlog, updater
 from .config import APP_DIR, Config
 from .controller import Controller
 from .demo import DemoLD
@@ -145,6 +145,9 @@ def main(argv: Optional[List[str]] = None) -> None:
                 break
             time.sleep(0.5)
     updater.cleanup_old()
+    if not demo:
+        errorlog.setup()
+        errorlog.install_hooks()
 
     if not demo:
         existing = find_running_instance(args.port, PORT_RANGE)

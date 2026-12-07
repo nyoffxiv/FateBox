@@ -17,7 +17,7 @@ from typing import Any, Callable, Deque, Dict, List, Optional
 from .config import LOG_PATH, PACKAGES, Config, parse_instances
 from .ldplayer import Instance, LDError, LDPlayer, find_ld_dir
 from .navigator import NavError, go_to_quest
-from . import __version__, updater
+from . import __version__, errorlog, updater
 from .notify import Notifier
 from . import quests as quest_db
 from .opener import open_instances
@@ -172,9 +172,13 @@ class Controller:
                 fn()
             except (LDError, ActionError) as exc:
                 self.log(f"Erro ({name}): {exc}")
+                errorlog.record(name, message=str(exc))
                 self.toast("error", "Não deu certo", str(exc))
             except Exception as exc:  # não deixa a thread morrer calada
                 self.log(f"Erro inesperado ({name}): {exc!r}")
+                errorlog.record(name, exc)
+                self.toast("error", "Algo deu errado dentro do programa",
+                           "Gere o relatório em Configurações > Ajuda e mande para quem montou o programa.")
             finally:
                 with self._lock:
                     self._busy[name] -= 1
@@ -520,6 +524,25 @@ class Controller:
             raise ActionError("Salve o ponto antes de testar.")
         self._backend().tap_fraction(i, saved[0], saved[1])
         return {"ok": True}
+
+    # ------------------------------------------------------------------ relatório de erros
+    def make_report(self) -> Dict[str, Any]:
+        st = self.state(0)
+        rows = ["#%s %s (%s)" % (r["index"], r["name"], r["label"]) for r in st["instances"]]
+        summary = ["Instâncias: " + (", ".join(rows) or "nenhuma listada"),
+                   f"Vigia ligado: {st['vigia']['on']} (só avisar: {st['vigia']['only_warn']})",
+                   f"Ocupado com: {', '.join(st['busy']) or 'nada'}",
+                   f"LDPlayer: {'ok' if st['ld']['ok'] else st['ld'].get('error')}",
+                   f"Pasta do LDPlayer: {self.cfg.ldplayer_dir or '(automática)'}",
+                   f"Servidor/pacote: {self.cfg.server} / {self.cfg.resolved_package()}"]
+        if st["memory"]:
+            summary.append(f"Memória: {st['memory']['percent']}% ({st['memory']['used_gb']} de {st['memory']['total_gb']} GB)")
+        with self._lock:
+            activity = [f"{e['t']} {e['msg']}" for e in self._logbuf]
+        path = errorlog.build_report(self.cfg, summary, activity)
+        shown = errorlog.reveal(path)
+        self.log(f"Relatório gerado: {path.name}")
+        return {"ok": True, "path": str(path), "folder": str(path.parent), "revealed": shown}
 
     # ------------------------------------------------------------------ atualização
     def check_update(self, manual: bool = False) -> Dict[str, Any]:

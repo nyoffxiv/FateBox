@@ -32,6 +32,11 @@ As configurações (`config.json`) ficam ao lado do .exe e não são tocadas.
 O .exe não é assinado: o antivírus pode reclamar (falso positivo comum em programas feitos com PyInstaller). Gerando você mesmo, o risco é menor.
 As configurações (`config.json`) e o registro (`fga-multibox.log`) ficam na mesma pasta do .exe.
 
+## Registros e relatório de erros
+- `fga-multibox.log`: tudo que o programa faz. `fga-multibox-erros.log`: só os erros, com o trecho do código onde aconteceram (inclusive erros que ninguém tratou).
+- Em Configurações > Ajuda e registros, "Gerar relatório de erros" cria `relatorios\relatorio-AAAAMMDD-HHMMSS.zip` (resumo, atividade recente, registros e configuração **sem** tokens/webhook) e abre a pasta. Mantém os 10 mais recentes.
+- Quando acontece um erro inesperado, o programa avisa na tela e sugere gerar o relatório.
+
 ## Modo demonstração
 `python -m fga_multibox --demo` (ou `--demo-fast`) abre com instâncias de mentira, para ver a interface sem LDPlayer.
 
